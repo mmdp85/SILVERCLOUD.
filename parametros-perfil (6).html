@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parámetros YTD por Perfil · SilverCloud</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700&family=Space+Mono:wght@400;700&display=swap');
+:root{
+  --bg:#060a12; --panel:#0d1320; --fg:#e8ecf4; --muted:#8892a8; --rule:#1a2540;
+  --navy:#4a9eff; --violet:#fbbf24; --band:#0a0e17; --bandfg:#e8ecf4;
+  --pos:#34d399; --neg:#f87171;
+  --g:#34d399; --gsoft:rgba(52,211,153,.22); --y:#fbbf24; --ysoft:rgba(251,191,36,.18); --r:#f87171;
+  --track:#141d2e; --mark:#e8ecf4;
+  --serif:'DM Sans',sans-serif; --mono:'Space Mono',monospace; --sans:'DM Sans',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5;padding-bottom:78px}
+.topbar{background:var(--band);border-bottom:1px solid var(--rule);padding:1rem 1.4rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:30}
+.topbar .back{color:var(--muted);text-decoration:none;font-size:1.2rem}
+.topbar h1{font-size:1.1rem;font-weight:700;letter-spacing:-.4px;margin:0;color:var(--fg)}
+.topbar .tag{font-family:var(--mono);font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:2px}
+.topbar .sp{flex:1}
+.topbar .corte{font-family:var(--mono);font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:1.1rem;padding-right:1.1rem}
+header .wrap{padding-block:22px 10px}
+.eyebrow{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.h1{font-weight:700;font-size:clamp(20px,3vw,28px);margin:6px 0 4px;letter-spacing:-.5px}
+.sub{color:var(--muted);margin:0;max-width:75ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.stat .k{font-family:var(--mono);font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-size:1.45rem;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:4px}
+.stat .n{font-size:12px;color:var(--muted)}
+section{padding-block:16px}
+section>.wrap{}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px}
+h2{font-family:var(--mono);font-size:.66rem;color:var(--navy);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin:0 0 8px}
+.lede{color:var(--muted);margin:0 0 12px;max-width:80ch;font-size:13px}
+.lede b{color:var(--fg)}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+.insgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px}
+@media (max-width:720px){.insgrid{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+.ins h3{font-family:var(--mono);font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--violet);margin:0 0 8px;font-weight:700}
+.bar{display:grid;grid-template-columns:minmax(110px,42%) 1fr 64px;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.bar .t{position:relative;height:10px;background:var(--track);border-radius:2px}
+.bar .t i{position:absolute;top:0;bottom:0;border-radius:2px}
+.bar .t .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.bar .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.tbl{overflow-x:auto;border-top:2px solid var(--navy)}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:13px}
+th{font-family:var(--mono);font-size:.55rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:400;padding:10px 8px;border-bottom:1px solid var(--rule)}
+td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.cart{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:1px;font-weight:700;padding:1px 6px;border:1px solid currentColor;border-radius:4px;margin-right:6px}
+.tag.ars{color:var(--violet)} .tag.usd{color:var(--navy)} .tag.rt{color:var(--muted)} .tag.liq{color:var(--violet)} .tag.ref{color:var(--muted);border-style:dashed}
+.comp{color:var(--muted);font-size:12px;max-width:260px}
+.rb{position:relative;height:18px;background:var(--track);min-width:220px;border-radius:3px}
+.rb span{position:absolute;top:0;bottom:0}
+.rb .yy{background:var(--ysoft)} .rb .gg{background:var(--gsoft)}
+.rb .e{width:2px;background:var(--mark);top:-3px;bottom:-3px}
+.rb .z{width:1px;background:var(--muted);opacity:.6}
+.rb .inf{width:0;border-left:1px dashed var(--neg)}
+.axis{position:relative;height:14px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:220px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:6px}
+.chk{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end}
+@media (max-width:640px){.chk{grid-template-columns:1fr}}
+label{display:block;font-family:var(--mono);font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+select,input{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg)}
+select:focus,input:focus{outline:2px solid var(--navy);outline-offset:1px}
+.verdict{min-width:240px;padding:10px 14px;border-left:4px solid var(--muted);background:var(--bg);border-radius:0 8px 8px 0}
+.verdict .s{font-weight:700;font-size:15px}
+.verdict .d{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.verdict.v{border-color:var(--g)} .verdict.v .s{color:var(--g)}
+.verdict.a{border-color:var(--y)} .verdict.a .s{color:var(--y)}
+.verdict.r{border-color:var(--r)} .verdict.r .s{color:var(--r)}
+footer .wrap{padding-block:16px;font-size:11.5px;color:var(--muted);line-height:1.6}
+footer ol{margin:6px 0 0;padding-left:18px}
+.alerts{display:grid;gap:10px}
+.alert{border-left:4px solid var(--y);background:var(--bg);border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px}
+.alert b{color:var(--navy)}
+.src{font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap;font-weight:400}
+.dim{color:var(--muted);font-size:12px}
+td.mk .mt{font-size:11px;color:var(--muted);max-width:180px;margin-left:auto;line-height:1.35;margin-top:2px;white-space:normal}
+.bx-ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+@media (max-width:760px){.bx-ctl{grid-template-columns:1fr 1fr}}@media (max-width:420px){.bx-ctl{grid-template-columns:1fr}}
+.bx-tbl table{min-width:720px}
+.bx-w{width:70px;font:inherit;font-size:13px;text-align:right;padding:5px 6px;font-variant-numeric:tabular-nums}
+.bx-c{color:var(--muted);font-size:12px}
+.bx-warn{color:var(--y);font-weight:700}
+.bx-btns{display:flex;gap:10px;margin:10px 0 16px}
+.bx-btns button{font:inherit;font-size:13px;padding:7px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+.bx-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.bx-card{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;border-top:3px solid var(--rule)}
+.bx-card .k{font-family:var(--mono);font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.bx-card .v{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.bx-card .v.sm{font-size:16px;padding-block:4px}
+.bx-card .n{font-size:11.5px;color:var(--muted)}
+.bx-card.bx-v{border-top-color:var(--g)} .bx-card.bx-v .v{color:var(--g)}
+.bx-card.bx-a{border-top-color:var(--y)} .bx-card.bx-a .v{color:var(--y)}
+.bx-card.bx-r{border-top-color:var(--r)} .bx-card.bx-r .v{color:var(--r)}
+.bx-tbl tbody tr.bx-on{background:rgba(74,158,255,.08)}
+.bx-tbl td b{font-weight:600}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html" class="back">←</a>
+  <div>
+    <h1>Parámetros YTD por Perfil</h1>
+    <div class="tag">Control de mandato · Benchmark por cartera</div>
+  </div>
+  <span class="sp"></span>
+  <span class="corte" id="corte">Corte 30-nov-2026</span>
+</div>
+
+<header><div class="wrap">
+  <div class="eyebrow">Investments · Parámetros de performance por cartera</div>
+  <div class="h1">¿Dónde debería estar cada cartera en el año?</div>
+  <p class="sub">El esperado de cada cuenta es el YTD de su propia cartera modelo. Al lado, cómo le fue al modelo contra el mercado. ARS, Liquidez y RT se miden en pesos; USD, en dólares.</p>
+  <div class="stats">
+    <div class="stat"><div class="k">Inflación ene–oct</div><div class="v pos">+26,3%</div><div class="n">INDEC · IPC oct 2,2%</div></div>
+    <div class="stat"><div class="k">Dólar MEP YTD</div><div class="v pos">+11,5%</div><div class="n">$1.480 → $1.650</div></div>
+    <div class="stat"><div class="k">Modelos USD</div><div class="v pos">+0,3% a +2,7%</div><div class="n">recalculados con fondos</div></div>
+    <div class="stat"><div class="k">Modelos ARS</div><div class="v pos">+10,8% a +30,7%</div><div class="n">recalculados con fondos</div></div>
+  </div>
+</div></header>
+
+<section><div class="wrap"><div class="card">
+  <h2>Insumos: YTD de los vehículos al 30/11</h2>
+  <p class="lede">YTD retorno total de Bloomberg (W 121 · Fondos locales) al 30/11, sin ajustes. Cada vehículo en su moneda. La inflación es la última publicada (octubre).</p>
+  <div class="insgrid">
+    <div class="ins"><h3>Fondos en pesos · Tasa fija</h3><div id="insTF"></div></div>
+    <div class="ins"><h3>Fondos en pesos · CER</h3><div id="insCER"></div></div>
+    <div class="ins"><h3>Fondos en pesos · Acciones y total return</h3><div id="insACC"></div></div>
+    <div class="ins"><h3>Fondos en pesos · Dólar linked</h3><div id="insDL"></div></div>
+    <div class="ins"><h3>Vehículos en dólares · Hard dollar y ETFs</h3><div id="insUSD"></div></div>
+    <div class="ins"><h3>Índices de mercado · en dólares</h3><div id="insMktU"></div></div>
+    <div class="ins"><h3>Índices de mercado · en pesos</h3><div id="insMktA"></div></div>
+  </div>
+  <p class="dim" style="margin-top:8px">Soberanos HD: canasta Globales + Bonares, retorno total en dólares (−8,0%, estimación de Investments); en pesos, convertido por MEP (+11,5%). Merval en dólares también por MEP, para mantener una sola conversión. Son la pata en dólares de las canastas de Retorno Total y Dólar.</p>
+</div></div></section>
+
+<section><div class="wrap"><div class="card">
+  <h2>Matriz de parámetros por cartera modelo</h2>
+  <p class="lede"><b>Benchmark mercado:</b> canasta pasiva de índices de la clase de activo de cada mandato (LECAP, CER, Merval, soberanos HD, S&amp;P), sin comisiones ni selección de fondos. No es lo que debe rendir la cuenta: sirve para evaluar en Comité si el modelo le ganó o le perdió a una versión pasiva de su propio mandato. Su composición figura debajo de cada valor.</p>
+  <p class="lede">Esperado = YTD del modelo. Banda = TE anual × √(meses/12), calibrado con la volatilidad realizada de cada modelo. Verde dentro de 1σ, amarillo entre 1σ y 2σ, rojo fuera de 2σ, en ambos sentidos.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Cartera</th><th>Composición modelo</th><th class="n">Esperado YTD</th><th class="n">Benchmark mercado</th><th class="n">Modelo vs. mercado</th><th class="n">Rango verde</th><th class="n">Rango amarillo</th><th>Banda (escala −5% a +35%)</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div class="legend">
+    <span><i style="background:var(--gsoft)"></i>Verde ±1σ</span>
+    <span><i style="background:var(--ysoft)"></i>Amarillo ±2σ</span>
+    <span><i style="background:var(--mark);width:2px"></i>Esperado (modelo)</span>
+    <span><i style="border-left:1px dashed var(--neg);width:0;height:12px"></i>Inflación (carteras en pesos)</span>
+  </div>
+</div></div></section>
+
+<section><div class="wrap"><div class="card">
+  <h2>Cuentas sin cartera modelo · Objetivo × Perfil</h2>
+  <p class="lede">Para cuentas en estado Excepción, Corregir o Sin clasificar: esperado = canasta de mercado de su objetivo y perfil. TE ×1,5 sobre el de los modelos, porque una cuenta libre tiene más dispersión legítima. Retorno Total en pesos, con su pata en dólares pasada a pesos por MEP. <b>Liquidez</b>: carteras en pesos de hasta 90 días de duration, sin apertura por perfil; si rinde bastante más que el money market, tiene duration o crédito fuera de mandato. <b>Autodidacta</b>: sin mandato, queda fuera del semáforo y se muestra solo contra referencias.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Objetivo · Perfil</th><th>Canasta benchmark</th><th class="n">Esperado YTD</th><th class="n">TE anual</th><th class="n">Rango verde</th><th class="n">Rango amarillo</th><th>Banda (escala −5% a +35%)</th></tr></thead>
+    <tbody id="rows2"></tbody>
+  </table></div>
+</div></div></section>
+
+<section><div class="wrap"><div class="card">
+  <h2>Verificador de cuenta</h2>
+  <p class="lede">Cargá el YTD de la grilla de AUM y el tipo de cartera: devuelve el desvío en σ y el semáforo.</p>
+  <div class="chk">
+    <div><label for="cSel">Tipo de cartera</label><select id="cSel"></select></div>
+    <div><label for="cYtd">YTD de la cuenta (%)</label><input id="cYtd" type="number" step="0.1" value="10"></div>
+    <div class="verdict" id="out"><div class="s">—</div><div class="d"></div></div>
+  </div>
+</div></div></section>
+
+<section id="bx"><div class="wrap"><div class="card">
+  <h2>Cartera a medida</h2>
+  <p class="lede">Cargá qué porcentaje tiene la cuenta en cada clase de activo y te dice dónde debería estar el YTD, en pesos y en dólares al MEP. Usá la asignación estratégica (la acordada a inicio de año), no las tenencias de hoy. La banda usa la moneda del objetivo y el ancho del perfil.</p>
+  <div class="bx-ctl">
+    <div><label for="bxObj">Objetivo</label><select id="bxObj"><option>Inflación</option><option>Dólar</option><option>Retorno Total</option><option>Liquidez</option></select></div>
+    <div><label for="bxPerf">Perfil</label><select id="bxPerf"><option>Preservación</option><option>Conservador</option><option>Moderado</option><option>Agresivo</option></select></div>
+    <div><label for="bxYtd">YTD de la cuenta (%)</label><input id="bxYtd" type="number" step="0.1" placeholder="opcional"></div>
+    <div><label for="bxYcur">YTD medido en</label><select id="bxYcur"><option value="ARS">Pesos</option><option value="USD">USD MEP</option></select></div>
+  </div>
+  <div class="tbl bx-tbl"><table>
+    <thead><tr><th>Clase de activo</th><th>Moneda</th><th class="n">YTD en pesos</th><th class="n">YTD en USD MEP</th><th class="n">% de la cartera</th><th class="n">Aporte</th></tr></thead>
+    <tbody id="bxRows"></tbody>
+    <tfoot><tr id="bxTot"></tr></tfoot>
+  </table></div>
+  <div class="bx-btns"><button id="bxClear" type="button">Poner todo en 0</button></div>
+  <div class="bx-out" id="bxOut"></div>
+</div></div></section>
+
+<section><div class="wrap"><div class="card">
+  <h2>Para revisar en Comité</h2>
+  <div class="alerts">
+    <div class="alert"><b>El Merval domina el año.</b> −20,8% en pesos y −29,0% medido en MEP. Las canastas con acciones locales quedan en negativo (Inflación Agresivo −4,1%, Dólar Agresivo −4,9%) y los modelos con Balanz Acciones o GAM IV quedan abajo de sus pares de renta fija.</div>
+    <div class="alert"><b>Modelos USD le ganan a su mercado.</b> Los soberanos HD (−8,0% retorno total) arrastran las canastas en dólares; los modelos, sin bonos directos, quedan entre +0,3% y +2,7%. La diferencia la explica la selección de fondos, no más riesgo.</div>
+    <div class="alert"><b>ARS Moderada y Agresiva: muy por encima de su canasta.</b> +26,3% y +10,8% contra +17,2% y −4,1%. Consultatio Deuda Arg (+35,9%) y Schroders RP (+32,0%) compensan el Merval; el modelo pesa menos acciones que la canasta.</div>
+    <div class="alert"><b>RT 70/30 y 50/50: nombres vs. composición.</b> La base tiene RT 70/30 con 70% Compass RM (USD) y 30% GAM IV. Hay que definir qué proporción representa cada nombre para alinear las canastas.</div>
+    <div class="alert"><b>Proxies a reemplazar.</b> CER y LECAP se estiman con el promedio de los FCI de la categoría (netos de comisión, subestiman el índice ~1 pp). Liquidez usa FBA Money Market estimado al 30/11. Si tenés los índices en Bloomberg, se reemplazan directo.</div>
+  </div>
+</div></div></section>
+
+<footer><div class="wrap">
+  <b>Fuentes y supuestos.</b>
+  <ol>
+    <li>Corte 30/11/2026. Fondos: YTD retorno total Bloomberg, pantalla W 121 Fondos locales. Cada fondo en su moneda; los hard dollar en USD.</li>
+    <li>Esperado de cada modelo: recalculado con los YTD de sus fondos y los pesos de la base de carteras modelo SilverCloud (no track record). Proxies donde el fondo no figura en pantalla: Consultatio Renta Local ≈ Consultatio Renta Nacional (+32,1%); Galileo RF = Galileo Renta (+25,4%); Balanz Performance II ≈ Balanz Ahorro (+30,0%).</li>
+    <li>Dólar MEP $1.480 → $1.650: +11,5%. Activos en USD pasados a pesos y activos en pesos pasados a USD con este MEP.</li>
+    <li>Mercado: S&amp;P Merval −20,8% en pesos (Bloomberg); en MEP −29,0% (la pantalla muestra −31,1% en USD, implícito CCL ~+15%). Soberanos HD −8,0% retorno total USD (estimación Investments). SPY +7,0% y QQQ +4,7% en USD. CER ≈ promedio 6 FCI CER (+34,9%); LECAP ≈ promedio 9 FCI tasa fija (+29,8%); dólar linked ≈ promedio 5 FCI DL (+11,8%). En USD, Galileo Income reemplaza a T-Bills.</li>
+    <li>Canastas RT en pesos: soberanos HD +2,6%, Compass RM +13,5%, Event Driven +9,8%, S&amp;P +19,3%, todos al MEP. Los modelos RT 70/30 y 50/50 se comparan contra las canastas RT Agresivo y Moderado.</li>
+    <li>Liquidez: FBA Money Market Pesos +19,31% YTD al 13/11 (CAFCI) más ~0,9% de devengamiento al 30/11 = <b>+20,4% (estimado)</b>. TE 2,5: por encima del verde, la cartera tiene más duration que 90 días. Preservación: Inflación 85% LECAP / 15% CER, Dólar 100% Galileo Income, RT sin acciones; TE 1,5.</li>
+    <li>Inflación INDEC ene–oct 26,3% (noviembre se publica a mediados de diciembre). Bandas con 11 meses transcurridos. TE anual: ARS Pres 1,5 · Vivir 1,5 · Mod 3 · Agr 7 · USD Pres 1,5 · Mod 2 · Agr 4 · RT 4.</li>
+  </ol>
+</div></footer>
+
+<script>
+/* ═══ INSUMOS — actualizar acá en cada corte ═══ */
+// Corte 30/11/2026 · Bloomberg W 121 (fondos locales) · SPY/QQQ, MEP, Merval y soberanos HD: Investments SCA
+const MESES=11;        // meses transcurridos del año al corte
+const INF=26.3;        // inflación acumulada (último dato: ene–oct)
+const MEP=11.49;       // variación MEP YTD ($1.480 → $1.650)
+const IDX={
+  tf:[["Galileo Ahorro Plus",32.13],["Consultatio Renta Nacional",32.12],["Schroders Renta Plus",32.04],["Balanz Excalibur",31.15],["Galileo Ahorro",30.99],["Balanz Ahorro",30.04],["Consultatio Ahorro Plus",27.80],["Compass Ahorro",26.75],["Inflación ene–oct (referencia)",26.3],["Galileo Renta",25.43]],
+  cer:[["Galileo Multimercado II",36.23],["Consultatio Deuda Arg",35.87],["Superfondo Renta Fija",35.48],["Balanz Inflation Linked",35.24],["MegaQR Retorno Absoluto",33.90],["Delta Retorno Real",32.72],["Inflación ene–oct (referencia)",26.3]],
+  acc:[["Galileo Multimercado IV",2.64],["Galileo Acciones",-10.15],["SF Value",-11.81],["Compass Crecimiento",-22.16],["Balanz Acciones",-22.92]],
+  dl:[["MegaQM Cobertura",20.27],["Consultatio Renta Fija",14.34],["Balanz Dólar Linked",9.91],["Galileo Argentina",9.91],["Compass Renta Fija III",4.60]],
+  usd:[["SPY",7.0],["QQQ",4.7],["Balanz Ahorro USD",4.23],["Compass Renta Mixta",1.83],["Balanz Sudamericano",1.80],["Balanz MM USD",0.92],["Renta Fija Sob Short Term",0.91],["Galileo Income",0.86],["Galileo Event Driven",-1.55]],
+  mktA:[["CER (proxy: promedio FCI CER)",34.91],["LECAP (proxy: promedio FCI tasa fija)",29.83],["S&P 500 en pesos (MEP)",19.29],["Soberanos HD en pesos (MEP)",2.57],["S&P Merval",-20.8]],
+  mktU:[["S&P 500 (SPY)",7.0],["Soberanos HD (Globales + Bonares)",-8.0],["S&P Merval en MEP",-28.96]]
+};
+const C=[
+ {n:"ARS · Preservación",cur:"ars",c:"40% Galileo Ahorro · 30% Consultatio Renta Local · 20% Galileo RF · 10% Consultatio Deuda Arg",e:30.70,m:30.59,mt:"85% LECAP · 15% CER",te:1.5,src:"fondos"},
+ {n:"ARS · Para vivir",cur:"ars",c:"70% Balanz Performance II · 30% Galileo Ahorro Plus",e:30.67,m:30.59,mt:"85% LECAP · 15% CER",te:1.5,src:"fondos"},
+ {n:"ARS · Moderada",cur:"ars",c:"30% Consultatio Deuda Arg · 20% GAM IV · 20% Schroders RP · 15% Ahorro Plus · 15% Galileo RF",e:26.33,m:17.18,mt:"50% CER · 20% LECAP · 30% Merval",te:3,src:"fondos"},
+ {n:"ARS · Agresiva",cur:"ars",c:"30% Balanz Acciones · 30% Consultatio Deuda Arg · 20% Schroders RP · 20% GAM IV",e:10.82,m:-4.09,mt:"30% CER · 70% Merval",te:7,src:"fondos"},
+ {n:"USD · Preservación",cur:"usd",c:"70% Galileo Income · 30% Compass Renta Mixta",e:1.15,m:-1.80,mt:"70% Galileo Income · 30% soberanos HD",te:1.5,src:"fondos"},
+ {n:"USD · Moderada",cur:"usd",c:"40% Event Driven · 40% Compass RM · 20% Galileo Income",e:0.28,m:-4.46,mt:"60% soberanos HD · 40% Galileo Income",te:2,src:"fondos"},
+ {n:"USD · Agresiva",cur:"usd",c:"30% Compass RM · 25% Event Driven · 25% QQQ · 20% SPY",e:2.74,m:-4.86,mt:"15% Galileo Income · 25% soberanos HD · 40% S&P 500 · 20% Merval",te:4,src:"fondos"},
+ {n:"RT · 70/30",cur:"rt",c:"70% Compass RM · 30% GAM IV (a validar)",e:10.26,m:4.53,mt:"Canasta RT Agresivo",te:4,src:"fondos"},
+ {n:"RT · 50/50",cur:"rt",c:"50% GAM IV · 50% Compass RM",e:8.08,m:12.33,mt:"Canasta RT Moderado",te:4,src:"fondos"}
+];
+const C2=[
+ {n:"Inflación · Preservación",cur:"ars",c:"85% LECAP · 15% CER",e:30.59,te:1.5},
+ {n:"Inflación · Conservador",cur:"ars",c:"70% LECAP · 30% CER",e:31.35,te:2.25},
+ {n:"Inflación · Moderado",cur:"ars",c:"50% CER · 20% LECAP · 30% Merval",e:17.18,te:4.5},
+ {n:"Inflación · Agresivo",cur:"ars",c:"30% CER · 70% Merval",e:-4.09,te:10.5},
+ {n:"Dólar · Preservación",cur:"usd",c:"100% Galileo Income",e:0.86,te:1.5},
+ {n:"Dólar · Conservador",cur:"usd",c:"70% Galileo Income · 30% soberanos HD",e:-1.80,te:2.25},
+ {n:"Dólar · Moderado",cur:"usd",c:"60% soberanos HD · 40% Galileo Income (sin acciones)",e:-4.46,te:3},
+ {n:"Dólar · Agresivo",cur:"usd",c:"15% Galileo Income · 25% soberanos HD · 40% S&P 500 · 20% Merval",e:-4.86,te:6},
+ {n:"Retorno Total · Preservación",cur:"rt",c:"45% LECAP · 15% CER · 20% soberanos HD · 20% Compass RM (sin acciones)",e:21.88,te:1.5},
+ {n:"Retorno Total · Conservador",cur:"rt",c:"30% LECAP · 15% CER · 20% soberanos HD · 20% Compass RM · 7,5% Merval · 7,5% S&P",e:17.29,te:4.5},
+ {n:"Retorno Total · Moderado",cur:"rt",c:"15% LECAP · 15% CER · 20% soberanos HD · 10% Compass RM · 10% Event Driven · 15% Merval · 15% S&P",e:12.33,te:6},
+ {n:"Retorno Total · Agresivo",cur:"rt",c:"10% CER · 20% soberanos HD · 10% Event Driven · 30% Merval · 30% S&P",e:4.53,te:9},
+ {n:"Liquidez · Todos los perfiles",cur:"liq",c:"Money market en pesos (FBA MM, estimado) como proxy de cartera ≤90 días de duration",e:20.38,te:2.5},
+ {n:"Autodidacta · Sin mandato",cur:"ref",c:"Fuera del semáforo. Referencias: inflación +26,3% · dólar MEP +11,5% · canasta RT Moderado +12,3%",e:null,te:null}
+];
+const BX_CLASSES=[
+ {id:"mm",n:"Money market / caución",ref:"FCI money market pesos (FBA MM, estimado)",c:"ARS",y:20.38},
+ {id:"lecap",n:"Tasa fija pesos",ref:"Promedio FCI tasa fija (proxy LECAP)",c:"ARS",y:29.83},
+ {id:"cer",n:"CER",ref:"Promedio FCI CER (proxy índice CER)",c:"ARS",y:34.91},
+ {id:"dlk",n:"Dólar linked",ref:"Promedio FCI DL de pantalla",c:"ARS",y:11.80},
+ {id:"sobUsd",n:"Bonos HD soberanos",ref:"Globales / Bonares, retorno total",c:"USD",y:-8.0},
+ {id:"fciUsd",n:"Renta fija USD (FCI)",ref:"Promedio Galileo Income, Event Driven, Compass RM",c:"USD",y:0.38},
+ {id:"mervalArs",n:"Acciones argentinas",ref:"S&P Merval",c:"ARS",y:-20.8},
+ {id:"spxCcl",n:"CEDEARs",ref:"S&P 500 en pesos (MEP)",c:"ARS",y:19.29},
+ {id:"spxUsd",n:"Acciones exterior",ref:"S&P 500 (SPY)",c:"USD",y:7.0},
+ {id:"qqq",n:"Tecnología exterior",ref:"Nasdaq 100 (QQQ)",c:"USD",y:4.7}];
+/* ═══ FIN INSUMOS ═══ */
+
+const K=Math.sqrt(MESES/12), LO=-5, HI=35;
+const fmt=(v,d=1,u="%")=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d).replace(".",",")+u;
+const cls=v=>v>0?"pos":v<0?"neg":"";
+const pct=v=>((Math.min(Math.max(v,LO),HI)-LO)/(HI-LO)*100);
+
+function bars(el,arr){
+  const lo=Math.min(0,...arr.map(a=>a[1])), hi=Math.max(0,...arr.map(a=>a[1])), sp=(hi-lo)||1, z=(0-lo)/sp*100;
+  el.innerHTML=arr.map(([l,v])=>{
+    const a=(Math.min(0,v)-lo)/sp*100, w=Math.abs(v)/sp*100;
+    return `<div class="bar"><span>${l}</span><span class="t"><i style="left:${a}%;width:${w}%;background:var(--${v>=0?"pos":"neg"})"></i><span class="z" style="left:${z}%"></span></span><span class="num ${cls(v)}">${fmt(v,1)}</span></div>`;
+  }).join("");
+}
+bars(document.getElementById("insTF"),IDX.tf);
+bars(document.getElementById("insCER"),IDX.cer);
+bars(document.getElementById("insACC"),IDX.acc);
+bars(document.getElementById("insDL"),IDX.dl);
+bars(document.getElementById("insUSD"),IDX.usd);
+bars(document.getElementById("insMktA"),IDX.mktA);
+bars(document.getElementById("insMktU"),IDX.mktU);
+
+const band=(e,s,cur)=>{
+  const y0=pct(e-2*s),y1=pct(e+2*s),g0=pct(e-s),g1=pct(e+s);
+  const inf=cur!=="usd"?`<span class="inf" style="left:${pct(INF)}%"></span>`:"";
+  return `<div class="rb"><span class="z" style="left:${pct(0)}%"></span><span class="yy" style="left:${y0}%;width:${y1-y0}%"></span><span class="gg" style="left:${g0}%;width:${g1-g0}%"></span>${inf}<span class="e" style="left:calc(${pct(e)}% - 1px)"></span></div>`;
+};
+const rng=(a,b)=>`<span class="${cls(a)}">${fmt(a)}</span> a <span class="${cls(b)}">${fmt(b)}</span>`;
+const axis=cols=>`<tr>${"<td></td>".repeat(cols)}<td><div class="axis">${[0,10,20,30].map(t=>`<span style="left:${pct(t)}%">${t>0?"+":""}${t}%</span>`).join("")}</div></td></tr>`;
+
+document.getElementById("rows").innerHTML=C.map(r=>{
+  const s=r.te*K, lbl=r.n.split(" · ")[1], g=r.e-r.m;
+  return `<tr><td class="cart"><span class="tag ${r.cur}">${r.cur.toUpperCase()}</span>${lbl}<div class="src">${r.src}</div></td>
+  <td class="comp">${r.c}</td>
+  <td class="n ${cls(r.e)}" style="font-weight:700">${fmt(r.e)}</td>
+  <td class="n mk"><span class="${cls(r.m)}">${fmt(r.m)}</span><div class="mt">${r.mt}</div></td>
+  <td class="n ${cls(g)}">${fmt(g,1," pp")}</td>
+  <td class="n">${rng(r.e-s,r.e+s)}</td>
+  <td class="n">${rng(r.e-2*s,r.e+2*s)}</td>
+  <td>${band(r.e,s,r.cur)}</td></tr>`;
+}).join("")+axis(7);
+
+document.getElementById("rows2").innerHTML=C2.map(r=>{
+  const [obj,perf]=r.n.split(" · ");
+  if(r.e==null) return `<tr><td class="cart"><span class="tag ref">REF</span>${perf}<div class="src">${obj}</div></td><td class="comp" colspan="6" style="max-width:none">${r.c}</td></tr>`;
+  const s=r.te*K, tg=r.cur==="rt"?"RT":r.cur.toUpperCase();
+  return `<tr><td class="cart"><span class="tag ${r.cur}">${tg}</span>${perf}<div class="src">${obj}</div></td>
+  <td class="comp">${r.c}</td>
+  <td class="n ${cls(r.e)}" style="font-weight:700">${fmt(r.e)}</td>
+  <td class="n">${String(r.te).replace(".",",")}</td>
+  <td class="n">${rng(r.e-s,r.e+s)}</td>
+  <td class="n">${rng(r.e-2*s,r.e+2*s)}</td>
+  <td>${band(r.e,s,r.cur)}</td></tr>`;
+}).join("")+axis(6);
+
+const sel=document.getElementById("cSel"), inp=document.getElementById("cYtd"), out=document.getElementById("out");
+const ALL=C.concat(C2);
+sel.innerHTML=`<optgroup label="Cartera modelo">${C.map((r,i)=>`<option value="${i}">${r.n}</option>`).join("")}</optgroup><optgroup label="Sin cartera modelo · Objetivo × Perfil">${C2.map((r,i)=>r.e==null?"":`<option value="${i+C.length}">${r.n}</option>`).join("")}</optgroup>`;
+sel.value="4";
+function check(){
+  const r=ALL[+sel.value], y=parseFloat(inp.value);
+  if(isNaN(y)){out.className="verdict";out.innerHTML='<div class="s">Ingresá el YTD</div><div class="d">Por ejemplo 25 para +25%.</div>';return}
+  const s=r.te*K, z=(y-r.e)/s, az=Math.abs(z);
+  const [c,t]=az<=1?["v","Verde · en línea con el mandato"]:az<=2?["a","Amarillo · revisar posicionamiento"]:["r",z>0?"Rojo · riesgo por encima del mandato":"Rojo · desvío negativo fuera de mandato"];
+  out.className="verdict "+c;
+  out.innerHTML=`<div class="s">${t}</div><div class="d">Esperado ${fmt(r.e)} · desvío ${fmt(y-r.e,1," pp")} · ${(z>0?"+":"−")+az.toFixed(1).replace(".",",")}σ</div>`;
+}
+sel.addEventListener("change",check); inp.addEventListener("input",check); check();
+
+/* ── Cartera a medida por clase de activo ── */
+const fmtN=(v,d=1,u="%")=>(v==null||isNaN(v))?"—":fmt(v,d,u);
+const BX_TE={"Preservación":1.5,Conservador:2,Moderado:4,Agresivo:7};
+function bxTe(){return BX.obj==="Liquidez"?2.5:BX_TE[BX.perf];}
+function bxRef(obj,perf){const r=obj==="Liquidez"?C2.find(x=>x.n.startsWith("Liquidez")):C2.find(x=>x.n===obj+" · "+perf);return r&&r.e!=null?{e:r.e}:null;}
+let BX={obj:"Retorno Total",perf:"Moderado",ytd:"",ycur:"ARS",w:{cer:30,sobUsd:20,mervalArs:5,spxCcl:5,fciUsd:40}};
+try{const b=JSON.parse(localStorage.getItem("sc-pp-bx"));if(b&&b.w)BX=b;}catch(e){}
+function bxSave(){try{localStorage.setItem("sc-pp-bx",JSON.stringify(BX));}catch(e){}}
+const bxEl=id=>document.getElementById(id);
+const bxF=(v,d=1)=>(v==null||isNaN(v))?"—":String(v.toFixed(d)).replace(".",",");
+
+function bxCalc(){
+  const cur=BX.obj==="Dólar"?"USD":"ARS";
+  let tot=0,eA=0,eU=0;
+  const legs=BX_CLASSES.map(a=>{
+    const w=+BX.w[a.id]||0, y=+a.y;
+    const yA=a.c==="USD"?((1+y/100)*(1+MEP/100)-1)*100:y;
+    const yU=a.c==="ARS"?((1+y/100)/(1+MEP/100)-1)*100:y;
+    if(w){tot+=w;eA+=w*yA;eU+=w*yU;}
+    return {a,w,yA,yU};
+  });
+  const espA=tot?eA/tot:null, espU=tot?eU/tot:null;
+  legs.forEach(l=>{const ym=cur==="USD"?l.yU:l.yA;l.ap=(tot&&l.w)?l.w*ym/tot:null;});
+  return {cur,legs,espA,espU,esp:cur==="USD"?espU:espA,wSum:tot,s:bxTe()*K,ref:bxRef(BX.obj,BX.perf)};
+}
+function bxRender(){
+  const R=bxCalc();
+  bxEl("bxRows").innerHTML=R.legs.map(l=>`<tr${l.w?' class="bx-on"':""}>
+    <td><b>${l.a.n}</b><div class="bx-c">${l.a.ref}</div></td>
+    <td class="bx-c">${l.a.c}</td>
+    <td class="n ${cls(l.yA)}">${fmtN(l.yA)}</td>
+    <td class="n ${cls(l.yU)}">${fmtN(l.yU)}</td>
+    <td class="n"><input class="bx-w" data-id="${l.a.id}" type="number" step="1" min="0" value="${l.w||""}" placeholder="0" aria-label="Peso ${l.a.n}"></td>
+    <td class="n ${cls(l.ap)}">${l.ap==null?"":fmtN(l.ap,2," pp")}</td></tr>`).join("");
+  bxTot(R); bxOut(R);
+}
+function bxTot(R){
+  const ok=Math.abs(R.wSum-100)<0.01;
+  bxEl("bxTot").innerHTML=`<td colspan="4" class="bx-c">Pesos ↔ dólares al MEP (${fmtN(MEP)} YTD). Aporte en ${R.cur==="USD"?"dólares":"pesos"}, la moneda del objetivo.</td>
+    <td class="n ${ok?"":"bx-warn"}">${bxF(R.wSum,0)}%</td><td class="n ${cls(R.esp)}"><b>${R.esp==null?"—":fmtN(R.esp,2," pp")}</b></td>`;
+}
+function bxOut(R){
+  const o=bxEl("bxOut");
+  if(R.esp==null){o.innerHTML='<div class="bx-card"><div class="k">Esperado</div><div class="v">—</div><div class="n">Cargá el % de cada clase de activo.</div></div>';return}
+  const ok=Math.abs(R.wSum-100)<0.01, s=R.s, y=parseFloat(BX.ytd);
+  const yc=BX.ycur||R.cur, eC=yc==="USD"?R.espU:R.espA;
+  let verdict='<div class="bx-card"><div class="k">Semáforo</div><div class="v">—</div><div class="n">Cargá el YTD de la cuenta.</div></div>';
+  if(!isNaN(y)){
+    const z=(y-eC)/s, az=Math.abs(z);
+    const [c,t]=az<=1?["v","Verde"]:az<=2?["a","Amarillo"]:["r","Rojo"];
+    verdict=`<div class="bx-card bx-${c}"><div class="k">Semáforo</div><div class="v">${t}</div><div class="n">${yc==="USD"?"En USD MEP":"En pesos"} · desvío ${fmtN(y-eC,1," pp")} · ${(z>0?"+":"−")+bxF(az,1)}σ</div></div>`;
+  }
+  const ref=R.ref, gap=ref?R.esp-ref.e:null;
+  o.innerHTML=`
+    <div class="bx-card"><div class="k">Debería estar · pesos</div><div class="v ${cls(R.espA)}">${fmtN(R.espA)}</div><div class="n">verde ${rng(R.espA-s,R.espA+s)}</div></div>
+    <div class="bx-card"><div class="k">Debería estar · USD MEP</div><div class="v ${cls(R.espU)}">${fmtN(R.espU)}</div><div class="n">verde ${rng(R.espU-s,R.espU+s)}</div></div>
+    <div class="bx-card"><div class="k">Banda · ${BX.obj==="Liquidez"?"liquidez":"perfil "+BX.perf}</div><div class="v sm">±${bxF(s,1)} pp · ±${bxF(2*s,1)} pp</div><div class="n">TE ${String(bxTe()).replace(".",",")} · verde 1σ, amarillo 2σ${ok?"":" · pesos normalizados a 100%"}</div></div>
+    <div class="bx-card"><div class="k">Vs. canasta ${BX.obj}${BX.obj==="Liquidez"?"":" · "+BX.perf}</div><div class="v ${cls(gap)}">${ref?fmtN(gap,1," pp"):"—"}</div><div class="n">${ref?"canasta "+fmtN(ref.e)+(R.cur==="USD"?" en USD":" en pesos"):"sin canasta para esta combinación"}</div></div>
+    ${verdict}`;
+}
+function bxInit(){
+  bxEl("bxObj").value=BX.obj; bxEl("bxPerf").value=BX.perf; bxEl("bxYtd").value=BX.ytd; bxEl("bxYcur").value=BX.ycur||"ARS";
+  bxEl("bxObj").onchange=e=>{BX.obj=e.target.value;BX.ycur=BX.obj==="Dólar"?"USD":"ARS";bxEl("bxYcur").value=BX.ycur;bxSave();bxRender();};
+  bxEl("bxPerf").onchange=e=>{BX.perf=e.target.value;bxSave();bxRender();};
+  bxEl("bxYtd").oninput=e=>{BX.ytd=e.target.value;bxSave();bxOut(bxCalc());};
+  bxEl("bxYcur").onchange=e=>{BX.ycur=e.target.value;bxSave();bxOut(bxCalc());};
+  bxEl("bxClear").onclick=()=>{BX.w={};bxSave();bxRender();};
+  bxEl("bxRows").addEventListener("input",ev=>{
+    const t=ev.target; if(!t.classList.contains("bx-w"))return;
+    BX.w[t.dataset.id]=t.value===""?0:+t.value; bxSave();
+    const R=bxCalc();
+    R.legs.forEach(l=>{const tr=bxEl("bxRows").querySelector(`.bx-w[data-id="${l.a.id}"]`).closest("tr");
+      tr.classList.toggle("bx-on",!!l.w); const td=tr.lastElementChild;
+      td.className="n "+cls(l.ap); td.textContent=l.ap==null?"":fmtN(l.ap,2," pp");});
+    bxTot(R); bxOut(R);
+  });
+  bxRender();
+}
+bxInit();
+</script>
+</body>
+</html>
