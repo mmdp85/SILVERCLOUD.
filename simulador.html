@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de orden · SilverCloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: research exhibit de SCA, sobrio, de comité de inversiones.
+   IDEA: hoja de exhibit de broker: masthead, stats, gráfico principal, barras, nota al pie.
+   PICTURE: ingreso acumulado día a día: escalón de la LECAP vs rampa del fondo, con la brecha sombreada.
+   COLOUR and TYPE: paleta SCA (#243656, #3F2854, #B5C1CC, #5E666F); Baskerville títulos, Open Sans Light texto.
+   LAYOUT: franja gris institucional arriba y abajo, cuerpo blanco, inputs editables en una fila. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141821);--ink:light-dark(#1c2230,#e6e9ef);--mute:light-dark(#5E666F,#9aa3ad);
+--rule:light-dark(#dde2e8,#2c3340);--band:#5E666F;--navy:light-dark(#243656,#8fa6d1);--vio:light-dark(#3F2854,#b49ad1);
+--gray:light-dark(#9aa5b1,#6f7a86);--teal:light-dark(#2f7d8c,#6cc3d1);--soft:light-dark(#eef1f5,#1d222d);--pos:light-dark(#127a3a,#4cc27a);--neg:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+.top,.foot{background:var(--band);color:#fff;padding:14px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top .firm{font:700 18px/1.1 "Libre Baskerville",Baskerville,Georgia,serif}
+.top .firm small{display:block;font:300 11px/1.3 "Open Sans",sans-serif;opacity:.85;margin-top:3px}
+.top .date{font-size:13px;opacity:.9}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+h1{font:700 clamp(26px,3.6vw,40px)/1.1 "Libre Baskerville",Baskerville,Georgia,serif;margin:0 0 8px;text-wrap:balance;color:var(--navy)}
+.sub{font:italic 400 17px/1.4 "Libre Baskerville",Baskerville,Georgia,serif;color:var(--mute);margin:0 0 24px}
+.inputs{display:flex;flex-wrap:wrap;gap:12px 20px;padding:14px 16px;background:var(--soft);border-radius:6px;margin-bottom:24px}
+.inputs label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:400}
+.inputs input{font:400 16px "Open Sans",sans-serif;width:150px;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
+.inputs .big input{width:220px;font-size:20px;font-weight:600}.inputs input[type=date]{width:170px;text-align:left}.days{align-self:flex-end;font-size:14px;color:var(--mute);padding-bottom:10px}.days b{color:var(--ink)}
+.inputs input:focus{outline:2px solid var(--navy);outline-offset:1px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--navy);border-bottom:1px solid var(--rule);margin-bottom:28px}
+.stat{padding:14px 14px 16px;border-left:1px solid var(--rule)}.stat:first-child{border-left:0}
+.stat .k{font-size:13px;color:var(--mute);font-weight:400}
+.stat .v{font:700 clamp(20px,2.6vw,28px)/1.2 "Libre Baskerville",Georgia,serif;margin:4px 0 2px;white-space:nowrap}
+.stat .d{font-size:13px;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+h2{font:700 19px/1.3 "Libre Baskerville",Georgia,serif;margin:0 0 4px;color:var(--navy)}
+.h2s{font-size:14px;color:var(--mute);margin:0 0 12px}
+.fig{position:relative;min-height:340px;margin-bottom:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:28px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-bottom:28px}
+.bars .row{display:grid;grid-template-columns:70px minmax(0,1fr) 110px;align-items:center;gap:10px;margin:10px 0}
+.bars .lab{font-size:14px;font-weight:400}
+.bars .track{height:26px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bars .fill{height:100%;transition:width .5s ease}
+.bars .val{text-align:right;font-weight:600;white-space:nowrap;font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;text-align:right;color:var(--mute);border-bottom:1px solid var(--navy);padding:6px 8px;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+tr.hl td{background:var(--soft);font-weight:600}
+.case{border-left:3px solid var(--navy);background:var(--soft);padding:10px 14px;margin:-8px 0 22px;font-size:15px}.case b{font-weight:600}
+.read{border-left:3px solid var(--vio);padding:10px 16px;background:var(--soft);margin:8px 0 0}
+.read p{margin:6px 0}
+.note{font-size:13px;color:var(--mute);margin-top:22px;line-height:1.5}
+.foot{font-size:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bars .row{grid-template-columns:62px minmax(0,1fr) 88px}.inputs input{width:130px}}
+@media(prefers-reduced-motion:reduce){.bars .fill{transition:none}}
+.funds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.fund{border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:4px;padding:12px 14px 14px}
+.fund h3{margin:0 0 8px;font:700 16px/1.2 "Libre Baskerville",Georgia,serif;color:var(--c)}
+.fund .r{display:flex;flex-wrap:wrap;gap:10px 14px}
+.fund label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:400}
+.fund input,.fund select{font:400 16px "Open Sans",sans-serif;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.fund input{width:110px;text-align:right}.fund input.cl{width:90px;text-align:left}.fund select{width:100%;max-width:260px}
+.fund input:focus,.fund select:focus{outline:2px solid var(--c);outline-offset:1px}
+.fund .hint{font-size:12px;color:var(--mute);margin-top:6px;min-height:16px}
+@media(max-width:760px){.funds{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;border:1px solid var(--navy);border-radius:4px;overflow:hidden}
+.seg button{font:600 14px "Open Sans",sans-serif;min-height:40px;padding:0 16px;border:0;background:var(--bg);color:var(--navy);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--vio);outline-offset:-3px}
+.toggles{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:0 0 18px}
+.toggles .tl{font-size:13px;color:var(--mute);margin-right:8px;font-weight:400}
+.mode{font-size:13px;color:var(--mute)}
+.chk{flex-direction:row!important;align-items:center;gap:8px;font-size:14px!important;color:var(--ink)!important;min-height:44px}
+.chk input{width:20px!important;height:20px!important}
+.aum{margin:36px 0 8px;padding-top:24px;border-top:2px solid var(--navy)}
+.aum .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.aum .ctl .fund label{flex:1 1 120px}
+.aum .ctl .fund select{max-width:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;color:#fff}
+.t-CER{background:var(--vio)}.t-TAMAR{background:var(--teal)}.t-TF{background:var(--navy)}
+td.l{text-align:left}
+tfoot td{font-weight:600;border-top:1px solid var(--navy);border-bottom:0}
+@media(max-width:760px){.aum .ctl{grid-template-columns:minmax(0,1fr)}}
+.fig.tall{min-height:420px}
+.mt td,.mt th{font-size:13px;padding:5px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.order{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;background:var(--soft);border-radius:6px;padding:16px;margin-bottom:20px}
+.order label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);font-weight:400;gap:4px}
+.order input,.order select{font:400 16px "Open Sans",sans-serif;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.order input{text-align:right}.order input[type=date]{text-align:left}
+.order .wide{grid-column:span 2}.order .big input{font-size:22px;font-weight:600}
+.order input:focus,.order select:focus{outline:2px solid var(--navy);outline-offset:1px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.card{border:1px solid var(--rule);border-top:4px solid var(--c);border-radius:6px;padding:14px 16px;position:relative}
+.card h3{margin:0;font:700 17px/1.2 "Libre Baskerville",Georgia,serif;color:var(--c)}
+.card .what{font-size:13px;color:var(--mute);margin:2px 0 10px;min-height:18px}
+.card .main{font:700 clamp(24px,3vw,34px)/1.1 "Libre Baskerville",Georgia,serif;white-space:nowrap}
+.card .ml{font-size:13px;color:var(--mute);margin-bottom:10px}
+.card dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:14px}
+.card dt{color:var(--mute)}.card dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.card .badge{position:absolute;top:12px;right:12px;font-size:12px;font-weight:600;background:var(--c);color:#fff;border-radius:10px;padding:2px 9px}
+.btn{font:600 15px "Open Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--navy)}
+.btn:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 24px;align-items:center}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.order{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:minmax(0,1fr)}}
+/* SILVERCLOUD dashboard: navy/gold */
+:root{--navy:light-dark(#1A2942,#9db0d6);--gold:#C9A961;--band:#1A2942}
+.top,.foot{background:#1A2942;border-bottom:3px solid var(--gold)}.foot{border-bottom:0;border-top:3px solid var(--gold)}
+.card .badge{background:var(--gold);color:#1A2942}
+.back{color:#fff;opacity:.85;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:6px 10px}
+.back:hover{opacity:1;border-color:var(--gold)}
+</style></head><body>
+<header class="top">
+  <div class="firm">SilverCloud Advisors<small>Agente Asesor Global de Inversión #474 CNV</small></div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="date">Investments · Simulador de orden</span><a class="back" href="index.html">← Volver al dashboard</a></div>
+</header>
+<main class="wrap">
+  <h1 id="title">Simulador de orden: cuánto deja a SCA</h1>
+  <p class="sub" id="subtitle">Cargá la orden y compará lo que deja comprar el activo suelto, un fondo vía Balanz o un fondo ACDI</p>
+
+  <div class="toggles">
+    <div><span class="tl">Moneda</span><span class="seg" id="segCur"><button type="button" data-v="ARS" aria-pressed="true">Pesos</button><button type="button" data-v="USD" aria-pressed="false">Dólares</button></span></div>
+    <div><span class="tl">Comisión</span><span class="seg" id="segBase"><button type="button" data-v="net" aria-pressed="true">Neta SCA</button><button type="button" data-v="gross" aria-pressed="false">Bruta</button></span></div>
+  </div>
+
+  <form class="order" id="ord" onsubmit="return false">
+    <label class="wide">Cliente / referencia<input id="cli" style="text-align:left" placeholder="Opcional"></label>
+    <label class="wide big">Monto de la orden (ARS)<input id="amt" inputmode="numeric" value="100.000.000"></label>
+    <label>Activo suelto<select id="ins"><option value="lecap" data-c="0,10">LECAP / BONCAP</option><option value="cer" data-c="0,50">Bono CER</option><option value="tamar" data-c="0,10">Letra / bono TAMAR</option><option value="otro" data-c="0,25">Otro</option></select></label>
+    <label>Comisión de compra (%)<input id="lc" inputmode="decimal" value="0,10"></label>
+    <label>Vencimiento<input id="vto" type="date" value="2027-04-30"></label>
+    <label>Liquidación<input id="liq" type="date"></label>
+    <label>Fondo Balanz: gerente<select id="bT"><option value="own">Fondo de Balanz</option><option value="other">Fondo de otra gerente</option></select></label>
+    <label>Fee fondo Balanz (% anual)<input id="bF" inputmode="decimal" value="2,00"></label>
+    <label>Fee fondo ACDI (% anual)<input id="aF" inputmode="decimal" value="2,00"></label>
+    <label>TC MEP (ARS/USD)<input id="tc" inputmode="decimal" value="1.658,85"></label>
+    <label class="chk" style="grid-column:span 2"><input type="checkbox" id="c75">Contrato Balanz 75% (sube letras y fondos Balanz a 75%, otras gerentes a 37,5%)</label>
+    <span class="days" id="daysOut" style="grid-column:span 2;align-self:center"></span>
+  </form>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="read" id="read" style="margin-bottom:18px"></div>
+
+  <div class="actions">
+    <button class="btn" type="button" id="add">Agregar a órdenes del día</button>
+    <button class="btn ghost" type="button" id="copy">Copiar resumen</button>
+    <span class="small" id="msg" role="status"></span>
+  </div>
+
+  <h2>Órdenes del día</h2>
+  <p class="h2s">Las órdenes que agregás quedan guardadas en este navegador. Totales netos para SCA hasta el vencimiento de cada orden</p>
+  <div class="scroll"><table><thead><tr><th>Cliente</th><th>Activo</th><th>Monto</th><th>Días</th><th>Suelto</th><th>Fondo Balanz</th><th>Fondo ACDI</th><th>Se deja vs mejor fondo</th><th></th></tr></thead><tbody id="list"></tbody><tfoot id="listT"></tfoot></table></div>
+  <div class="actions"><button class="btn ghost" type="button" id="clear">Borrar órdenes del día</button></div>
+
+  <p class="note" id="note"></p>
+</main>
+<footer class="foot"><span>SilverCloud Advisors · Uso interno</span><span>Investments</span></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const parse=v=>{v=String(v).trim();if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(!/^\d+\.\d{1,2}$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)?n:0};
+const pct=(n,d=2)=>(n<0?'−':'')+Math.abs(n*100).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const sgn=n=>n<0?'neg':(n>0?'pos':'');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur='ARS',base='net',tc=1;
+const money=n=>{const v=cur==='USD'?n/tc:n;const d=cur==='USD'&&Math.abs(v)<1000?2:0;return (v<0?'−':'')+(cur==='USD'?'US$':'$')+Math.abs(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const fd=v=>{const d=new Date(v+'T00:00:00Z');return isFinite(d)?d.toLocaleDateString('es-AR',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}):''};
+let S={};
+function calc(){
+  tc=parse($('tc').value)||1;const net=base==='net',hi=$('c75').checked;
+  const A=parse($('amt').value),lc=parse($('lc').value)/100,bF=parse($('bF').value)/100,aF=parse($('aF').value)/100,own=$('bT').value==='own';
+  const dv=new Date($('vto').value+'T00:00:00Z'),dl=new Date($('liq').value+'T00:00:00Z');let D=Math.round((dv-dl)/864e5);if(!isFinite(D)||D<1)D=1;
+  const shL=hi?.75:.7,shB=own?(hi?.75:.7):(hi?.375:.35),shA=.5;
+  const mk=(name,key,col,gross,sh,annRate,what)=>{const g=gross,n=gross*sh,v=net?n:g;return {name,key,col,g,n,v,sh,ann:(net?annRate*sh:annRate),mon:v/D*365/12,what}};
+  const insTxt=$('ins').selectedOptions[0].textContent;
+  const L=mk(insTxt,'L','var(--gray)',A*lc,shL,lc*365/D,`Comisión ${pct(lc)} una vez · ${pct(shL,0)} para SCA`);
+  const B=mk('Fondo vía Balanz','B','var(--teal)',A*bF*D/365,shB,bF,`Fee ${pct(bF)} anual · ${pct(shB,shB*100%1?1:0)} para SCA`);
+  const C=mk('Fondo ACDI','C','var(--navy)',A*aF*D/365,shA,aF,`Fee ${pct(aF)} anual · 50% para SCA`);
+  const opts=[L,B,C],best=opts.reduce((a,b)=>b.v>a.v?b:a);
+  S={A,lc,D,L,B,C,best,net,hi,insTxt,bF,aF};render();
+}
+function render(){
+  const {A,lc,D,L,B,C,best,net,insTxt}=S,Bn=net?'neta':'bruta';
+  $('daysOut').innerHTML=`<b>${D}</b> días entre liquidación y vencimiento`;
+  $('title').textContent=best.key==='L'?`Con esta orden, el activo suelto deja más que los fondos`:`Esta orden deja ${money(best.v)} en ${best.name} vs ${money(L.v)} comprando ${insTxt}`;
+  $('subtitle').textContent=`Orden de ${money(A)} · ${D} días al ${fd($('vto').value)} · comisión ${Bn}${net?' para SCA':''}`;
+  $('cards').innerHTML=[L,B,C].map(o=>`<div class="card" style="--c:${o.col==='var(--gray)'?'var(--mute)':o.col}">${o===best?'<span class="badge">Deja más</span>':''}<h3>${esc(o.name)}</h3><div class="what">${o.what}</div><div class="main">${money(o.v)}</div><div class="ml">${Bn} hasta el vencimiento (${D} días)</div><dl><dt>Equivalente mensual</dt><dd>${money(o.mon)}</dd><dt>Anualizado</dt><dd class="${sgn(o.ann)}">${pct(o.ann)}</dd><dt>Bruta / neta SCA</dt><dd>${money(o.g)} / ${money(o.n)}</dd><dt>vs ${esc(best.name)}</dt><dd class="${o===best?'':'neg'}">${o===best?'—':money(o.v-best.v)}</dd></dl></div>`).join('');
+  const eq=f=>f.v/A/(net?(S.hi?.75:.7):1);
+  $('read').innerHTML=best.key==='L'?`<p><strong>Lectura.</strong> A ${D} días, la comisión de compra (${pct(L.ann)} anualizada) supera lo que dejan los fondos en el mismo plazo.</p>`:`<p><strong>Lectura.</strong> Comprando ${esc(insTxt)} SCA cobra ${money(L.v)} una sola vez; la misma orden en ${esc(best.name)} deja ${money(best.v)} en ${D} días (${money(best.mon)} por mes). Para igualarlo habría que cobrar ${pct(eq(best))} de comisión de compra, en vez de ${pct(lc)}.</p>`;
+  const sh=`Letras y activos sueltos vía Balanz: ${S.hi?'75':'70'}% de la comisión; fondos de Balanz: ${S.hi?'75':'70'}% del fee; fondos de otras gerentes vía Balanz: ${S.hi?'37,5':'35'}%; fondos ACDI: 50%`;
+  $('note').innerHTML=`Neta SCA = la parte que le queda a SCA según el canal (${sh}). Bruta = comisión de compra o fee total de la clase. Todo antes de IVA e Ingresos Brutos. La comisión del activo suelto se cobra una vez a la compra; el fee del fondo se devenga por día sobre el monto inicial (lineal). "Equivalente mensual" = ingreso del período llevado a 30,4 días (en el activo suelto es un cobro único, repartido solo para comparar). Dólares al TC MEP cargado. Fuente: cálculos propios SCA.`;
+  renderList();
+}
+let list=[];try{list=JSON.parse(localStorage.getItem('sca-sim-ordenes')||'[]')}catch(e){}
+const saveList=()=>{try{localStorage.setItem('sca-sim-ordenes',JSON.stringify(list))}catch(e){}};
+function renderList(){
+  const k=base==='net'?'n':'g';
+  if(!list.length){$('list').innerHTML=`<tr><td colspan="9" class="l" style="color:var(--mute)">Todavía no agregaste órdenes.</td></tr>`;$('listT').innerHTML='';return}
+  let tA=0,tL=0,tB=0,tC=0,tG=0;
+  $('list').innerHTML=list.map((o,i)=>{const best=Math.max(o.B[k],o.C[k]);tA+=o.A;tL+=o.L[k];tB+=o.B[k];tC+=o.C[k];tG+=o.L[k]-best;return `<tr><td class="l">${esc(o.cli||'—')}</td><td class="l">${esc(o.ins)}</td><td>${money(o.A)}</td><td>${o.D}</td><td>${money(o.L[k])}</td><td>${money(o.B[k])}</td><td>${money(o.C[k])}</td><td class="${sgn(o.L[k]-best)}">${money(o.L[k]-best)}</td><td><button class="btn ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-del="${i}" aria-label="Quitar orden">Quitar</button></td></tr>`}).join('');
+  $('listT').innerHTML=`<tr><td>Total</td><td></td><td>${money(tA)}</td><td></td><td>${money(tL)}</td><td>${money(tB)}</td><td>${money(tC)}</td><td class="${sgn(tG)}">${money(tG)}</td><td></td></tr>`;
+  for(const b of $('list').querySelectorAll('[data-del]'))b.addEventListener('click',()=>{list.splice(+b.dataset.del,1);saveList();renderList()});
+}
+$('add').addEventListener('click',()=>{const {A,D,L,B,C,insTxt}=S;list.push({cli:$('cli').value.trim(),ins:insTxt,A,D,L:{g:L.g,n:L.n},B:{g:B.g,n:B.n},C:{g:C.g,n:C.n}});saveList();renderList();$('msg').textContent='Orden agregada.'});
+$('clear').addEventListener('click',()=>{if(!list.length)return;list=[];saveList();renderList();$('msg').textContent='Órdenes del día borradas.'});
+$('copy').addEventListener('click',async()=>{const {A,D,L,B,C,net}=S;const t=`Orden ${$('cli').value.trim()||''} ${money(A)} · ${D} días\n${L.name}: ${money(L.v)}\nFondo vía Balanz: ${money(B.v)}\nFondo ACDI: ${money(C.v)}\n(comisión ${net?'neta SCA':'bruta'})`;try{await navigator.clipboard.writeText(t);$('msg').textContent='Resumen copiado.'}catch(e){$('msg').textContent='No se pudo copiar desde este navegador.'}});
+$('ins').addEventListener('change',()=>{$('lc').value=$('ins').selectedOptions[0].dataset.c;calc()});
+const seg=(id,set)=>{for(const b of $(id).querySelectorAll('button'))b.addEventListener('click',()=>{for(const o of $(id).querySelectorAll('button'))o.setAttribute('aria-pressed',o===b?'true':'false');set(b.dataset.v);calc()})};
+seg('segCur',v=>cur=v);seg('segBase',v=>base=v);
+['amt','lc','vto','liq','bT','bF','aF','tc','c75','cli'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc)});
+$('amt').addEventListener('blur',()=>{const n=parse($('amt').value);if(n)$('amt').value=Math.round(n).toLocaleString('es-AR')});
+{const t=new Date();t.setDate(t.getDate()+1);while([0,6].includes(t.getDay()))t.setDate(t.getDate()+1);$('liq').value=t.toISOString().slice(0,10);}
+calc();
+}
+</script>
+</body></html>
